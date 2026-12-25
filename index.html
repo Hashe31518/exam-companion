@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Exam Companion" />
+  <meta name="description" content="Exam Companion — رفيقك الأكاديمي الذكي للاستعداد للامتحانات وتنظيم المذاكرة والمراجعة أوفلاين." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Exam Companion — رفيقك الأكاديمي الذكي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f7f5; --surface: #ffffff; --subtle: #edf1ee; --border: #dbe2dd;
+      --text: #16201c; --muted: #5c6d66;
+      --primary: #0f766e; --primary-soft: #e4f4f1; --primary-text: #ffffff;
+      --danger: #b91c1c; --danger-soft: #feecec;
+      --warning: #b45309; --warning-soft: #fef4e2;
+      --success: #15803d; --success-soft: #e8f7ee;
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #0f1613; --surface: #17211d; --subtle: #1f2d28; --border: #2c3d36;
+      --text: #ecf3f0; --muted: #8fa39a;
+      --primary: #14b8a6; --primary-soft: rgba(20,184,166,0.16); --primary-text: #042522;
+      --danger: #f87171; --danger-soft: rgba(248,113,113,0.16);
+      --warning: #fbbf24; --warning-soft: rgba(251,191,36,0.16);
+      --success: #4ade80; --success-soft: rgba(74,222,128,0.16);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: 'Cairo', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 24px; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+    .logo { width: 34px; height: 34px; border-radius: 9px; background: var(--primary); color: var(--primary-text); display: grid; place-items: center; font-size: 13px; flex-shrink: 0; }
+    .nav { display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); scrollbar-width: none; }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav button {
+      border: 1px solid transparent; background: transparent; color: var(--muted); font-weight: 700; font-size: 13.5px;
+      padding: 7px 13px; border-radius: 99px; cursor: pointer; white-space: nowrap;
+    }
+    .nav button.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .container { max-width: 1020px; margin: 0 auto; padding: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    .card h2 { margin: 0 0 10px; font-size: 16px; font-weight: 800; }
+    .stat { font-size: 28px; font-weight: 800; line-height: 1.2; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .item { background: var(--subtle); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .item.done { opacity: 0.6; text-decoration: line-through; }
+    .btn { border: 1px solid var(--border); background: var(--subtle); padding: 8px 13px; border-radius: 9px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: transparent; }
+    .btn-danger { background: var(--danger); color: #fff; border-color: transparent; }
+    .btn-sm { padding: 5px 10px; font-size: 12.5px; }
+    .input, .select, .textarea {
+      width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); font-size: 14px; outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+    .b-primary { background: var(--primary-soft); color: var(--primary); }
+    .b-danger { background: var(--danger-soft); color: var(--danger); }
+    .b-warn { background: var(--warning-soft); color: var(--warning); }
+    .b-ok { background: var(--success-soft); color: var(--success); }
+    .timer { font-size: 56px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; margin: 12px 0; }
+    .flash {
+      min-height: 170px; display: grid; place-items: center; text-align: center; padding: 22px;
+      border-radius: var(--radius); background: var(--subtle); border: 1px dashed var(--primary); cursor: pointer; font-size: 18px; font-weight: 700;
+    }
+    .chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+    .msg { padding: 10px 13px; border-radius: 12px; white-space: pre-wrap; font-size: 14px; max-width: 88%; }
+    .msg.u { background: var(--primary); color: var(--primary-text); align-self: flex-start; }
+    .msg.a { background: var(--subtle); border: 1px solid var(--border); align-self: flex-end; }
+    .install-banner {
+      display: none; background: var(--primary-soft); border: 1px solid var(--primary); border-radius: var(--radius);
+      padding: 12px 16px; margin-bottom: 14px; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .install-banner.show { display: flex; }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } .timer { font-size: 46px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">EC</div>
+      <div>
+        <div>Exam Companion</div>
+        <div class="muted" style="font-size:11px">تطبيق ويب أوفلاين — بياناتك محفوظة على جهازك</div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary btn-sm" id="installBtn" style="display:none">تثبيت التطبيق</button>
+      <button class="btn btn-sm" id="themeBtn">الوضع الليلي</button>
+    </div>
+  </header>
+
+  <nav class="nav" id="tabs">
+    <button data-tab="dash" class="active">لوحة التحكم</button>
+    <button data-tab="courses">المواد والامتحانات</button>
+    <button data-tab="plan">الخطة + وضع الطوارئ</button>
+    <button data-tab="timer">مؤقت التركيز</button>
+    <button data-tab="cards">بطاقات الحفظ</button>
+    <button data-tab="mistakes">دفتر الأخطاء</button>
+    <button data-tab="notes">الملاحظات والقوانين</button>
+    <button data-tab="tutor">المدرس الذكي (AI)</button>
+  </nav>
+
+  <main class="container">
+    <div class="install-banner" id="installBanner">
+      <div><strong>ثبّت Exam Companion على موبايلك</strong> — يفتح بأيقونة مستقلة ويشتغل بدون نت!</div>
+      <button class="btn btn-primary btn-sm" id="installBannerBtn">تثبيت الآن</button>
+    </div>
+    <div id="view"></div>
+  </main>
+
+  <script>
+    // Register Service Worker for offline PWA support
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Native Install Prompt (Android / Chrome)
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').style.display = 'inline-block';
+      document.getElementById('installBanner').classList.add('show');
+    });
+    async function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBtn').style.display = 'none';
+      document.getElementById('installBanner').classList.remove('show');
+    }
+    document.getElementById('installBtn').onclick = triggerInstall;
+    document.getElementById('installBannerBtn').onclick = triggerInstall;
+
+    const KEY = 'exam_companion_pwa_v1';
+    const defaultState = {
+      theme: 'light',
+      dailyHours: 4,
+      courses: [],
+      tasks: [],
+      cards: [],
+      mistakes: [],
+      notes: [],
+      sessions: [],
+      apiKey: '',
+      chat: []
+    };
+
+    // Migrate data from instant version if present
+    let savedRaw = localStorage.getItem(KEY) || localStorage.getItem('exam_companion_instant_v1') || '{}';
+    let state = Object.assign({}, defaultState, JSON.parse(savedRaw));
+    let activeTab = 'dash';
+    let cardIdx = 0;
+    let cardFlipped = false;
+    let timerMins = 25;
+    let timerLeft = 25 * 60;
+    let timerInt = null;
+
+    function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function daysLeft(dateStr) {
+      if (!dateStr) return 999;
+      const d = new Date(dateStr + 'T00:00:00');
+      const now = new Date(); now.setHours(0,0,0,0);
+      return Math.max(0, Math.ceil((d - now) / 86400000));
+    }
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeBtn').textContent = state.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي';
+    }
+    document.getElementById('themeBtn').onclick = () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      save(); applyTheme();
+    };
+    document.querySelectorAll('#tabs button').forEach(btn => {
+      btn.onclick = () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      };
+    });
+
+    function render() {
+      const el = document.getElementById('view');
+      if (activeTab === 'dash') return renderDash(el);
+      if (activeTab === 'courses') return renderCourses(el);
+      if (activeTab === 'plan') return renderPlan(el);
+      if (activeTab === 'timer') return renderTimer(el);
+      if (activeTab === 'cards') return renderCards(el);
+      if (activeTab === 'mistakes') return renderMistakes(el);
+      if (activeTab === 'notes') return renderNotes(el);
+      if (activeTab === 'tutor') return renderTutor(el);
+    }
+
+    function renderDash(el) {
+      const done = state.tasks.filter(t => t.done).length;
+      const minsToday = state.sessions.reduce((s, x) => s + x.mins, 0);
+      const upcoming = [...state.courses].sort((a,b) => daysLeft(a.date) - daysLeft(b.date));
+      el.innerHTML = `
+        <div class="grid-3">
+          <div class="card"><div class="muted">المهام المنجزة</div><div class="stat">${done} / ${state.tasks.length}</div></div>
+          <div class="card"><div class="muted">دقائق المذاكرة المسجلة</div><div class="stat">${minsToday} د</div></div>
+          <div class="card"><div class="muted">أخطاء مفتوحة للمراجعة</div><div class="stat">${state.mistakes.filter(m => !m.resolved).length}</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>الامتحانات القادمة</h2>
+            ${upcoming.length === 0 ? `<div class="muted">أضف موادك ومواعيد امتحاناتك من تبويب «المواد والامتحانات».</div>` :
+              `<div class="stack">${upcoming.map(c => {
+                const dl = daysLeft(c.date);
+                return `<div class="item">
+                  <div><strong>${esc(c.name)}</strong><div class="muted">${c.date || 'بدون تاريخ'} • الاستعداد ${c.readiness || 0}%</div></div>
+                  <span class="badge ${dl <= 3 ? 'b-danger' : dl <= 10 ? 'b-warn' : 'b-primary'}">${c.date ? (dl === 0 ? 'اليوم!' : dl + ' يوم') : 'غير محدد'}</span>
+                </div>`;
+              }).join('')}</div>`}
+          </div>
+          <div class="card">
+            <h2>مهام اليوم السريعة</h2>
+            ${state.tasks.length === 0 ? `<div class="muted">افتح «الخطة + وضع الطوارئ» لتوليد خطة إنقاذ فورية بالساعات.</div>` :
+              `<div class="stack">${state.tasks.slice(0, 8).map((t, i) => `
+                <div class="item ${t.done ? 'done' : ''}">
+                  <label class="row" style="cursor:pointer;flex:1">
+                    <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${i})" />
+                    <span><strong>${esc(t.title)}</strong> <span class="muted">(${t.mins} د)</span></span>
+                  </label>
+                  ${t.urgent ? '<span class="badge b-danger">أولوية</span>' : ''}
+                </div>`).join('')}</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCourses(el) {
+      el.innerHTML = `
+        <div class="card">
+          <h2>إضافة مادة جديدة</h2>
+          <div class="grid-3">
+            <input class="input" id="cName" placeholder="اسم المادة (مثال: قواعد البيانات)" />
+            <input class="input" id="cDate" type="date" />
+            <select class="select" id="cDiff">
+              <option value="3">صعوبة متوسطة (3/5)</option>
+              <option value="5">صعبة جدًا (5/5)</option>
+              <option value="4">صعبة (4/5)</option>
+              <option value="2">سهلة (2/5)</option>
+              <option value="1">بسيطة (1/5)</option>
+            </select>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn btn-primary" onclick="addCourse()">+ إضافة المادة</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>موادي الدراسية (${state.courses.length})</h2>
+          ${state.courses.length === 0 ? `<div class="muted">لا توجد مواد بعد. أضف أول مادة بالأعلى.</div>` :
+            `<div class="stack">${state.courses.map((c, i) => `
+              <div class="item" style="align-items:stretch;flex-direction:column">
+                <div class="between">
+                  <div><strong>${esc(c.name)}</strong> <span class="muted">• امتحان: ${c.date || '—'} • صعوبة ${c.diff}/5</span></div>
+                  <div class="row">
+                    <span class="badge b-primary">الاستعداد: ${c.readiness || 0}%</span>
+                    <button class="btn btn-sm" onclick="delCourse(${i})">حذف</button>
+                  </div>
+                </div>
+                <input type="range" min="0" max="100" value="${c.readiness || 0}" onchange="setReadiness(${i}, this.value)" style="width:100%" />
+              </div>`).join('')}</div>`}
+        </div>
+      `;
+    }
+
+    function renderPlan(el) {
+      el.innerHTML = `
+        <div class="card" style="border-color:var(--danger)">
+          <h2 style="color:var(--danger)">وضع الطوارئ وخطة الإنقاذ بالساعات</h2>
+          <div class="grid-3">
+            <select class="select" id="pCourse">
+              <option value="">كل المواد حسب الأولوية</option>
+              ${state.courses.map((c,i) => `<option value="${i}">${esc(c.name)} (${daysLeft(c.date)} يوم)</option>`).join('')}
+            </select>
+            <input class="input" id="pHours" type="number" min="1" max="24" value="${state.dailyHours}" placeholder="الساعات المتاحة" />
+            <button class="btn btn-danger" onclick="buildEmergency()">توليد خطة إنقاذ فورية</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>إضافة مهمة يدوية</h2>
+          <div class="row">
+            <input class="input" id="tTitle" style="flex:1" placeholder="مثال: مراجعة الفصل الثالث وحل امتحان 2024" />
+            <input class="input" id="tMins" type="number" style="width:100px" value="45" />
+            <button class="btn btn-primary" onclick="addTask()">إضافة</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="between"><h2>خطة المذاكرة (${state.tasks.length} مهمة)</h2>
+            <button class="btn btn-sm" onclick="clearDoneTasks()">مسح المكتملة</button>
+          </div>
+          <div class="stack">${state.tasks.map((t, i) => `
+            <div class="item ${t.done ? 'done' : ''}">
+              <label class="row" style="cursor:pointer;flex:1">
+                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${i})" />
+                <span><strong>${esc(t.title)}</strong> <span class="muted">(${t.mins} دقيقة)</span></span>
+              </label>
+              <button class="btn btn-sm" onclick="delTask(${i})">حذف</button>
+            </div>`).join('') || '<div class="muted">لا توجد مهام بعد.</div>'}</div>
+        </div>
+      `;
+    }
+
+    function renderTimer(el) {
+      const mm = String(Math.floor(timerLeft / 60)).padStart(2, '0');
+      const ss = String(timerLeft % 60).padStart(2, '0');
+      el.innerHTML = `
+        <div class="card" style="text-align:center;padding:30px">
+          <h2>مؤقت التركيز (بومودورو)</h2>
+          <div class="row" style="justify-content:center;margin:10px 0">
+            ${[25,45,60].map(m => `<button class="btn btn-sm ${timerMins===m?'btn-primary':''}" onclick="setTimer(${m})">${m} دقيقة</button>`).join('')}
+          </div>
+          <div class="timer" dir="ltr" id="timerDisplay">${mm}:${ss}</div>
+          <div class="row" style="justify-content:center">
+            <button class="btn btn-primary" onclick="startStopTimer()" id="timerToggle">${timerInt ? 'إيقاف مؤقت' : 'ابدأ التركيز'}</button>
+            <button class="btn" onclick="resetTimer()">إعادة ضبط</button>
+            <button class="btn" onclick="logSession()">تسجيل الجلسة</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCards(el) {
+      const c = state.cards[cardIdx];
+      el.innerHTML = `
+        <div class="card">
+          <h2>إضافة بطاقة حفظ (Flashcard)</h2>
+          <div class="stack">
+            <input class="input" id="fFront" placeholder="السؤال / المصطلح" />
+            <textarea class="textarea" id="fBack" placeholder="الإجابة / التعريف"></textarea>
+            <button class="btn btn-primary" onclick="addCard()">+ حفظ البطاقة</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>المراجعة المتباعدة (${state.cards.length} بطاقة)</h2>
+          ${!c ? `<div class="muted">أضف أول بطاقة حفظ للبدء.</div>` : `
+            <div class="flash" onclick="flipCard()">${cardFlipped ? esc(c.back) : esc(c.front)}</div>
+            <div class="muted" style="text-align:center;margin:8px 0">${cardFlipped ? 'الإجابة — قيّم تذكّرك:' : 'اضغط على البطاقة لإظهار الإجابة'}</div>
+            <div class="row" style="justify-content:center">
+              <button class="btn btn-danger btn-sm" onclick="nextCard()">صعبة / أعدها</button>
+              <button class="btn btn-primary btn-sm" onclick="nextCard()">أتذكرها جيدًا</button>
+              <button class="btn btn-sm" onclick="delCard()">حذف البطاقة</button>
+            </div>`}
+        </div>
+      `;
+    }
+
+    function renderMistakes(el) {
+      el.innerHTML = `
+        <div class="card">
+          <h2>تسجيل خطأ جديد</h2>
+          <div class="stack">
+            <input class="input" id="mQ" placeholder="السؤال الذي أخطأت فيه" />
+            <div class="grid-2">
+              <input class="input" id="mA" placeholder="إجابتك الخاطئة" />
+              <input class="input" id="mC" placeholder="الإجابة الصحيحة" />
+            </div>
+            <input class="input" id="mR" placeholder="سبب الخطأ وكيف تتجنبه مستقبلًا" />
+            <button class="btn btn-primary" onclick="addMistake()">حفظ في دفتر الأخطاء</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>الأخطاء المسجلة (${state.mistakes.length})</h2>
+          <div class="stack">${state.mistakes.map((m,i) => `
+            <div class="item" style="flex-direction:column;align-items:stretch">
+              <div class="between"><strong>${esc(m.q)}</strong><span class="badge ${m.resolved?'b-ok':'b-danger'}">${m.resolved?'تم إتقانه':'مفتوح'}</span></div>
+              <div class="muted">إجابتك: ${esc(m.a)} • الصحيحة: <strong>${esc(m.c)}</strong> ${m.r ? '• ' + esc(m.r) : ''}</div>
+              <div class="row">
+                <button class="btn btn-primary btn-sm" onclick="toggleMistake(${i})">${m.resolved?'إعادة فتح':'أتقنته الآن'}</button>
+                <button class="btn btn-sm" onclick="delMistake(${i})">حذف</button>
+              </div>
+            </div>`).join('') || '<div class="muted">لا توجد أخطاء مسجلة بعد.</div>'}</div>
+        </div>
+      `;
+    }
+
+    function renderNotes(el) {
+      el.innerHTML = `
+        <div class="card">
+          <h2>إضافة ملاحظة أو قانون</h2>
+          <div class="stack">
+            <input class="input" id="nT" placeholder="العنوان (مثال: قانون نيوتن الثاني)" />
+            <textarea class="textarea" id="nB" placeholder="المحتوى أو المعادلة..."></textarea>
+            <button class="btn btn-primary" onclick="addNote()">حفظ</button>
+          </div>
+        </div>
+        <div class="stack">${state.notes.map((n,i) => `
+          <div class="card"><div class="between"><strong>${esc(n.t)}</strong><button class="btn btn-sm" onclick="delNote(${i})">حذف</button></div>
+          <div style="white-space:pre-wrap;margin-top:6px">${esc(n.b)}</div></div>`).join('')}</div>
+      `;
+    }
+
+    function renderTutor(el) {
+      el.innerHTML = `
+        <div class="card">
+          <h2>المدرس الذكي (يتصل مباشرة بـ Gemini بدون سيرفر)</h2>
+          <div class="row">
+            <input class="input" id="gKey" type="password" dir="ltr" style="flex:1" placeholder="ضع مفتاح Gemini API (AIza...) — يُحفظ في موبايلك فقط" value="${esc(state.apiKey)}" />
+            <button class="btn btn-primary btn-sm" onclick="saveKey()">حفظ المفتاح</button>
+          </div>
+          <div class="muted" style="margin-top:6px">المفتاح اختياري؛ باقي أدوات التطبيق كلها تعمل أوفلاين بدون أي مفتاح أو سيرفر.</div>
+        </div>
+        <div class="card">
+          <div class="chat-box" id="chatBox">${state.chat.map(m => `<div class="msg ${m.r==='u'?'u':'a'}">${esc(m.t)}</div>`).join('') || '<div class="muted">اكتب سؤالك في أي مادة...</div>'}</div>
+          <div class="row">
+            <input class="input" id="chatIn" style="flex:1" placeholder="اشرح لي... أو حل هذه المسألة خطوة بخطوة..." onkeydown="if(event.key==='Enter')sendChat()" />
+            <button class="btn btn-primary" onclick="sendChat()">إرسال</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Actions
+    window.addCourse = () => {
+      const name = cName.value.trim(); if (!name) return;
+      state.courses.push({ name, date: cDate.value, diff: Number(cDiff.value), readiness: 20 });
+      save(); render();
+    };
+    window.delCourse = i => { state.courses.splice(i,1); save(); render(); };
+    window.setReadiness = (i, v) => { state.courses[i].readiness = Number(v); save(); render(); };
+    window.addTask = () => {
+      const title = tTitle.value.trim(); if (!title) return;
+      state.tasks.unshift({ title, mins: Number(tMins.value) || 45, done: false, urgent: false });
+      save(); render();
+    };
+    window.toggleTask = i => { state.tasks[i].done = !state.tasks[i].done; save(); render(); };
+    window.delTask = i => { state.tasks.splice(i,1); save(); render(); };
+    window.clearDoneTasks = () => { state.tasks = state.tasks.filter(t => !t.done); save(); render(); };
+    window.buildEmergency = () => {
+      const hrs = Math.max(1, Number(pHours.value) || 4);
+      state.dailyHours = hrs;
+      const idx = pCourse.value;
+      const pool = idx !== '' ? [state.courses[Number(idx)]] : [...state.courses].sort((a,b) => (daysLeft(a.date) - daysLeft(b.date)) || (b.diff - a.diff));
+      const newTasks = [];
+      let minsLeft = hrs * 60;
+      if (pool.length === 0) {
+        newTasks.push({ title: 'تحديد أهم 3 فصول للامتحان القادم', mins: 25, done: false, urgent: true });
+        newTasks.push({ title: 'مذاكرة مركزة + تلخيص القوانين الأساسية', mins: Math.max(30, minsLeft - 70), done: false, urgent: true });
+        newTasks.push({ title: 'حل امتحان سابق وتصحيح الأخطاء', mins: 45, done: false, urgent: true });
+      } else {
+        const share = Math.max(30, Math.floor(minsLeft / pool.length));
+        pool.forEach(c => {
+          newTasks.push({ title: `إنقاذ ${c.name}: أهم الموضوعات والقوانين`, mins: Math.round(share * 0.65), done: false, urgent: true });
+          newTasks.push({ title: `تدريب سريع + مراجعة أخطاء: ${c.name}`, mins: Math.round(share * 0.35), done: false, urgent: true });
+        });
+      }
+      state.tasks = newTasks.concat(state.tasks.filter(t => !t.urgent));
+      save(); render();
+    };
+    window.setTimer = m => { clearInterval(timerInt); timerInt = null; timerMins = m; timerLeft = m * 60; render(); };
+    window.startStopTimer = () => {
+      if (timerInt) { clearInterval(timerInt); timerInt = null; render(); return; }
+      timerInt = setInterval(() => {
+        if (timerLeft <= 1) {
+          clearInterval(timerInt); timerInt = null; timerLeft = 0;
+          state.sessions.push({ mins: timerMins, at: new Date().toISOString() }); save();
+        } else { timerLeft--; }
+        const d = document.getElementById('timerDisplay');
+        if (d) d.textContent = String(Math.floor(timerLeft/60)).padStart(2,'0') + ':' + String(timerLeft%60).padStart(2,'0');
+      }, 1000);
+      render();
+    };
+    window.resetTimer = () => { clearInterval(timerInt); timerInt = null; timerLeft = timerMins * 60; render(); };
+    window.logSession = () => {
+      const done = Math.max(1, Math.round((timerMins * 60 - timerLeft) / 60) || timerMins);
+      state.sessions.push({ mins: done, at: new Date().toISOString() }); save();
+      alert('تم تسجيل ' + done + ' دقيقة مذاكرة!');
+    };
+    window.addCard = () => {
+      if (!fFront.value.trim() || !fBack.value.trim()) return;
+      state.cards.push({ front: fFront.value.trim(), back: fBack.value.trim() }); save(); render();
+    };
+    window.flipCard = () => { cardFlipped = !cardFlipped; render(); };
+    window.nextCard = () => { cardFlipped = false; cardIdx = (cardIdx + 1) % Math.max(1, state.cards.length); render(); };
+    window.delCard = () => { state.cards.splice(cardIdx, 1); cardIdx = 0; cardFlipped = false; save(); render(); };
+    window.addMistake = () => {
+      if (!mQ.value.trim() || !mC.value.trim()) return;
+      state.mistakes.unshift({ q: mQ.value.trim(), a: mA.value.trim(), c: mC.value.trim(), r: mR.value.trim(), resolved: false });
+      save(); render();
+    };
+    window.toggleMistake = i => { state.mistakes[i].resolved = !state.mistakes[i].resolved; save(); render(); };
+    window.delMistake = i => { state.mistakes.splice(i,1); save(); render(); };
+    window.addNote = () => {
+      if (!nT.value.trim() || !nB.value.trim()) return;
+      state.notes.unshift({ t: nT.value.trim(), b: nB.value.trim() }); save(); render();
+    };
+    window.delNote = i => { state.notes.splice(i,1); save(); render(); };
+    window.saveKey = () => { state.apiKey = gKey.value.trim(); save(); alert('تم حفظ المفتاح في موبايلك.'); };
+    window.sendChat = async () => {
+      const text = chatIn.value.trim(); if (!text) return;
+      state.chat.push({ r: 'u', t: text }); save(); render();
+      if (!state.apiKey) {
+        state.chat.push({ r: 'a', t: 'أضف مفتاح Gemini API بالأعلى لتفعيل الرد المباشر داخل التطبيق.' });
+        save(); render(); return;
+      }
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: 'أنت مدرس جامعي ذكي في Exam Companion. اشرح بالعربية الواضحة مع حفظ المصطلحات الإنجليزية وترجمتها.' }] },
+            contents: [{ role: 'user', parts: [{ text }] }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || 'تعذر الحصول على رد.';
+        state.chat.push({ r: 'a', t: reply });
+      } catch (e) {
+        state.chat.push({ r: 'a', t: 'حدث خطأ: ' + e.message });
+      }
+      save(); render();
+    };
+
+    applyTheme();
+    render();
+  </script>
+</body>
+</html>
